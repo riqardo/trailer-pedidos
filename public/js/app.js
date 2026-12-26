@@ -47,6 +47,7 @@ const state = {
   products: [],
   addons: [],
   orders: [],
+  demoMode: false,
   filter: "open",
   search: "",
   view: "orders",
@@ -398,7 +399,24 @@ async function handleLogin(event) {
   }
 }
 
+async function loadPublicConfig() {
+  try {
+    const data = await api.config();
+    state.demoMode = Boolean(data?.demoMode);
+  } catch {
+    state.demoMode = false;
+  }
+  applyDemoMode();
+}
+
+function applyDemoMode() {
+  const demoBlock = $(".demo-block");
+  if (demoBlock) demoBlock.hidden = !state.demoMode;
+}
+
 async function restoreSession() {
+  await loadPublicConfig();
+
   if (!getToken()) {
     hideBootScreen();
     $("#login-screen").hidden = false;
@@ -459,6 +477,7 @@ function forceLoginScreen(message = "") {
   $("#app-shell").hidden = true;
   $("#login-screen").hidden = false;
   $("#login-password").value = "";
+  applyDemoMode();
   hideBootScreen();
   window.scrollTo(0, 0);
 

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Trailer do Bigode — API de Pedidos
-  version: 1.1.0
+  version: 1.2.0
   description: |
     API REST para registro e gerenciamento dos pedidos de um trailer de cachorro-quente.
 
@@ -51,6 +51,31 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Health"
+
+  /api/config:
+    get:
+      tags: [Sistema]
+      summary: Retorna a configuração pública da aplicação
+      description: |
+        Informa se o modo de demonstração está ativo (`DEMO_MODE=true`). Quando ativo, a tela
+        de login exibe atalhos para as contas de teste. Não expõe segredos nem variáveis de ambiente.
+      security: []
+      responses:
+        "200":
+          description: Configuração pública
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicConfig"
+              examples:
+                padrao:
+                  summary: Modo produção/portfólio (padrão)
+                  value:
+                    demoMode: false
+                demonstracao:
+                  summary: Modo demonstração ativo
+                  value:
+                    demoMode: true
 
   /api/auth/login:
     post:
@@ -599,6 +624,16 @@ components:
         timestamp:
           type: string
           format: date-time
+
+    PublicConfig:
+      type: object
+      properties:
+        demoMode:
+          type: boolean
+          description: |
+            `true` quando `DEMO_MODE=true` no ambiente do servidor. Controla a exibição dos
+            atalhos das contas de demonstração na tela de login.
+          example: false
 
     LoginRequest:
       type: object

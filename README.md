@@ -38,7 +38,8 @@ npm start
 Depois:
 
 1. Abra **http://localhost:3000**.
-2. Clique em uma das contas de demonstração (`ana` / `ana123`).
+2. Entre com **`ana` / `ana123`**. Para ver atalhos das contas de demonstração na tela de
+   login, ative `DEMO_MODE=true` (veja [Modo demonstração](#modo-demonstração-demo_mode)).
 3. Use **Novo pedido** para registrar uma comanda e **Finalizar e receber** para fechar a conta.
 4. Consulte a API em **http://localhost:3000/docs**.
 
@@ -112,6 +113,41 @@ O arquivo `.env` é opcional. Sem ele, os valores padrão são usados. Variávei
 | `JWT_SECRET`     | `trailer-do-bigode-dev-secret`| Segredo para assinatura dos tokens JWT |
 | `JWT_EXPIRES_IN` | `12h`                         | Validade do token de acesso            |
 | `DB_NAME`        | `trailer_do_bigode`           | Nome do banco criado em memória        |
+| `DEMO_MODE`      | `false`                       | Se `true`, exibe atalhos das contas de demonstração na tela de login |
+
+### Modo demonstração (`DEMO_MODE`)
+
+Por padrão (`DEMO_MODE=false` ou variável ausente), a tela de login **não exibe credenciais**:
+o atendente digita usuário e senha normalmente. As contas de teste continuam existindo no
+banco em memória.
+
+Para exibir os atalhos das contas de demonstração, ative a flag no ambiente onde a aplicação
+roda e reinicie o servidor:
+
+```bash
+# .env (local, não versionado)
+DEMO_MODE=true
+```
+
+```powershell
+# Ou apenas nesta execução, no Windows PowerShell
+$env:DEMO_MODE="true"; npm.cmd start
+```
+
+```bash
+# Linux/macOS
+DEMO_MODE=true npm start
+```
+
+Em um deploy (Render, Railway, Docker etc.), defina `DEMO_MODE=true` nas variáveis de ambiente
+do serviço de demonstração. A interface consulta `GET /api/config` e mostra ou esconde o bloco
+de contas conforme o valor retornado. A flag é lida apenas na inicialização do servidor.
+
+| Ambiente | Sugestão |
+| -------- | -------- |
+| Desenvolvimento local / demo pública | `DEMO_MODE=true` |
+| Portfólio em modo “produção” / avaliação de segurança | `DEMO_MODE=false` (padrão) |
+| Testes automatizados de UI | Prefira preencher usuário e senha; não dependa dos atalhos |
 
 ---
 
@@ -169,6 +205,7 @@ executar `npm start` novamente.
 | `http://localhost:3000/api/docs` | Redireciona para a documentação Swagger em `/docs/` |
 | `http://localhost:3000/api/openapi.yaml` | Especificação OpenAPI 3.0 em YAML             |
 | `http://localhost:3000/api/health` | Verificação de disponibilidade da API               |
+| `http://localhost:3000/api/config` | Configuração pública (`{ "demoMode": false }`)      |
 | `http://localhost:3000/api/auth/login` | Login (POST)                                    |
 | `http://localhost:3000/api/products` | Consulta ao cardápio (GET, autenticado)          |
 | `http://localhost:3000/api/addons` | Consulta aos adicionais disponíveis (GET, autenticado) |
@@ -188,7 +225,8 @@ O banco em memória é populado automaticamente na inicialização.
 | Bruno Lima   | `bruno`  | `bruno123` | Atendente  |
 | Carla Mendes | `carla`  | `carla123` | Gerente    |
 
-Na tela de login, os três usuários aparecem como atalhos: basta clicar para entrar.
+Na tela de login, os três usuários aparecem como atalhos clicáveis **somente quando
+`DEMO_MODE=true`**. Com o padrão (`false`), digite usuário e senha manualmente.
 
 ### Produtos (cardápio)
 
@@ -267,9 +305,10 @@ Detalhes importantes da implementação:
 
 ### 1. Login
 
-Acesse `http://localhost:3000` e informe usuário e senha, ou clique em uma das contas de
-demonstração. O token JWT é válido por 12 horas; o botão de sair fica no rodapé da barra
-lateral. Todas as operações exigem um atendente autenticado.
+Acesse `http://localhost:3000` e informe usuário e senha (ex.: `ana` / `ana123`). Se
+`DEMO_MODE=true` estiver ativo, também é possível clicar em um dos atalhos de demonstração.
+O token JWT é válido por 12 horas; o botão de sair fica no rodapé da barra lateral. Todas as
+operações exigem um atendente autenticado.
 
 ### 2. Consulta ao cardápio
 
@@ -371,6 +410,7 @@ protegidas retornam `401 UNAUTHORIZED`.
 | Método | Rota                                      | Descrição                                        |
 | ------ | ----------------------------------------- | ------------------------------------------------ |
 | `GET`  | `/api/health`                             | Status da API                                    |
+| `GET`  | `/api/config`                             | Configuração pública (`demoMode`)                |
 | `POST` | `/api/auth/login`                         | Login do atendente e emissão do JWT              |
 | `GET`  | `/api/auth/me`                            | Atendente autenticado                            |
 | `GET`  | `/api/products`                           | Lista o cardápio (`available`, `category`)       |
@@ -510,6 +550,13 @@ O projeto exige **Node.js 20.19 ou superior**. Verifique com:
 node --version
 ```
 
+### Os atalhos de demonstração não aparecem no login
+
+Isso é o comportamento padrão: `DEMO_MODE` vale `false` quando não é definido. Para exibir as
+contas de demonstração, defina `DEMO_MODE=true` no `.env` ou nas variáveis de ambiente e
+**reinicie o servidor**. Confirme o valor efetivo em `http://localhost:3000/api/config`
+(resposta esperada: `{ "demoMode": true }`).
+
 ### Como saber se a aplicação está no ar
 
 Acesse `http://localhost:3000/api/health`. A resposta esperada é semelhante a:
@@ -529,3 +576,5 @@ Acesse `http://localhost:3000/api/health`. A resposta esperada é semelhante a:
 - O pagamento é simulado; nenhuma integração financeira real está configurada.
 - A aplicação é de uso interno do trailer e não possui controle de permissões por perfil:
   todos os usuários autenticados podem operar pedidos.
+- Por padrão, `DEMO_MODE=false` e a tela de login não expõe credenciais. Os atalhos das contas
+  de demonstração são um recurso opcional, pensado para ambientes de demonstração.
