@@ -91,6 +91,10 @@ export const api = {
     return request("/auth/me");
   },
 
+  config() {
+    return request("/config");
+  },
+
   products(query) {
     return request("/products", { query });
   },

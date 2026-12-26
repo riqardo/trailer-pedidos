@@ -9,6 +9,7 @@ import { productsRouter } from "./routes/products.js";
 import { ordersRouter } from "./routes/orders.js";
 import { addonsRouter } from "./routes/addons.js";
 import { apiNotFound, errorHandler } from "./middleware/error.js";
+import { config } from "./config.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(__dirname, "..", "public");
@@ -28,6 +29,10 @@ export function createApp() {
       service: "trailer-do-bigode-api",
       timestamp: new Date().toISOString(),
     });
+  });
+
+  app.get("/api/config", (_req, res) => {
+    res.json({ demoMode: config.demoMode });
   });
 
   app.use("/api/auth", authRouter);

@@ -6,4 +6,5 @@ export const config = {
   jwtSecret: env.JWT_SECRET || "trailer-do-bigode-dev-secret",
   jwtExpiresIn: env.JWT_EXPIRES_IN || "12h",
   dbName: env.DB_NAME || "trailer_do_bigode",
+  demoMode: String(env.DEMO_MODE ?? "false").trim().toLowerCase() === "true",
 };
